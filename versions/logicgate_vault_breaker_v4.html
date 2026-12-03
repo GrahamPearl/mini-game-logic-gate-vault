@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LogicGate: Vault Breaker v4 — Offline Classroom &amp; Assessment Edition</title>
+<style>
+:root{--bg:#0f172a;--panel:#1e293b;--dark:#0b1120;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#38bdf8;--green:#22c55e;--red:#ef4444;--amber:#f59e0b}
+*{box-sizing:border-box;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+body{margin:0;background:var(--bg);color:var(--text);display:flex;flex-direction:column;height:100vh;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{background:linear-gradient(135deg,#0284c7,#4f46e5);padding:4px 9px;border-radius:6px;font-weight:800;font-size:.85rem}
+select,input.ui,textarea.ui{background:var(--bg);color:var(--text);border:1px solid var(--border);padding:5px 9px;border-radius:6px;font-weight:600;font-size:.83rem}
+select.lv{border-color:var(--accent);max-width:280px}
+.hud{display:flex;gap:7px;font-weight:600;font-size:.8rem;flex-wrap:wrap;align-items:center}
+.box{background:var(--bg);padding:4px 9px;border-radius:6px;border:1px solid var(--border);display:flex;align-items:center;gap:5px}
+.ok{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--amber)}
+main{display:grid;grid-template-columns:1fr 435px;flex:1;overflow:hidden}
+.board{display:flex;flex-direction:column;padding:9px 11px;gap:7px;overflow:hidden}
+.toolbar{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
+button{background:var(--panel);color:var(--text);border:1px solid var(--border);padding:5px 8px;border-radius:6px;cursor:pointer;font-weight:600;font-size:.77rem}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.38;cursor:not-allowed;filter:grayscale(.7)}
+button.active{background:var(--accent);color:#0f172a;border-color:var(--accent)}
+.b-tt{background:#0369a1;border-color:#38bdf8}.b-sol{background:#312e81;border-color:#818cf8;color:#e0e7ff}
+.b-prac{background:#581c87;border-color:#c084fc;color:#f3e8ff}.b-hub{background:#78350f;border-color:#f59e0b;color:#fef3c7}
+.b-exp{background:#065f46;border-color:#34d399;color:#ecfdf5}.b-clr{background:#475569;border:none}
+.b-run{background:var(--green);color:#052e16;border:none;margin-left:auto;font-size:.82rem;padding:6px 12px}
+.rbar{background:var(--dark);border:1px solid var(--border);border-radius:7px;padding:5px 10px;font-size:.78rem;color:#cbd5e1;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.pill{display:inline-block;padding:1px 7px;border-radius:999px;font-size:.72rem;font-weight:700}
+.p-ban{background:rgba(239,68,68,.2);border:1px solid var(--red);color:#fca5a5}.p-ok{background:rgba(34,197,94,.18);border:1px solid var(--green);color:#86efac}
+.p-test{background:rgba(245,158,11,.24);border:1px solid var(--amber);color:#fde68a}
+.cwrap{flex:1;background:#090d16;border:1px solid var(--border);border-radius:8px;display:flex;justify-content:center;align-items:center;overflow:hidden}
+canvas{background:#0f172a;border-radius:4px;cursor:crosshair;max-width:100%;max-height:100%}
+aside{background:var(--panel);border-left:1px solid var(--border);padding:10px 12px;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+aside h2{margin:0;font-size:.94rem;color:var(--accent);display:flex;justify-content:space-between}
+.brief{font-size:.79rem;color:#cbd5e1;line-height:1.4;background:var(--bg);padding:7px 9px;border-radius:6px;border:1px solid var(--border)}
+.expr{font-family:monospace;font-size:.76rem;color:var(--amber);margin-top:4px}
+.card{background:var(--dark);border:1px solid var(--border);border-radius:8px;padding:7px 9px}
+.card strong{font-size:.82rem;color:var(--amber)}
+table{width:100%;border-collapse:collapse;font-family:monospace;font-size:.75rem}
+th,td{border:1px solid #1e293b;padding:3px 5px;text-align:center}th{background:#1e293b;color:#e2e8f0}
+tr.row{cursor:pointer}tr.row:hover{background:rgba(56,189,248,.12)}
+tr.act{background:rgba(250,204,21,.22);outline:1px solid #facc15}tr.fail{background:rgba(239,68,68,.25);outline:1px solid var(--red)}
+.b1{color:#4ade80;font-weight:700}.b0{color:#94a3b8}
+.ref{background:var(--dark);border:1px solid var(--border);border-radius:8px;padding:7px 9px;font-size:.73rem;font-family:monospace;color:#cbd5e1;line-height:1.38}
+.ref strong{color:var(--accent);font-family:'Segoe UI',sans-serif;display:block}
+.log{flex:1;min-height:76px;background:#020617;border:1px solid var(--border);border-radius:6px;padding:7px;font-family:monospace;font-size:.75rem;overflow-y:auto;line-height:1.38;color:#cbd5e1}
+.l-ok{color:var(--green)}.l-err{color:var(--red)}.l-info{color:var(--accent)}.l-warn{color:var(--amber)}
+.modal{display:none;position:fixed;inset:0;background:rgba(2,6,23,.84);justify-content:center;align-items:center;z-index:60;padding:16px}
+.modal.open{display:flex}
+.mc{background:var(--panel);border:1px solid var(--border);border-radius:10px;max-width:780px;width:100%;max-height:90vh;display:flex;flex-direction:column;overflow:hidden}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;background:var(--dark);border-bottom:1px solid var(--border)}
+.mh h3{margin:0;font-size:.96rem;color:var(--accent)}
+.mb{padding:13px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-size:.83rem}
+.mf{padding:10px 16px;background:var(--dark);border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fg{display:flex;flex-direction:column;gap:4px}.fg label{font-size:.77rem;color:var(--muted);font-weight:600}
+.step{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:9px 11px;display:flex;gap:10px}
+.num{background:var(--accent);color:#0f172a;font-weight:800;font-size:.78rem;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step strong{display:block;font-size:.85rem}.step p{margin:0;font-size:.79rem;color:var(--muted)}
+.off{font-size:.72rem;color:#4ade80;border:1px solid #166534;background:#052e16;padding:2px 7px;border-radius:999px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="badge">LogicGate v4</span><span class="off">OFFLINE LAN</span>
+    <select id="levelSelector" class="lv" onchange="LevelController.loadLevel(this.value)"></select>
+    <button class="b-prac" id="practiceBtn" onclick="PracticeGenerator.generate()">🎲 Practice Vault</button>
+    <select id="tierSel" title="Practice tier"><option value="1">Tier 1</option><option value="2">Tier 2</option><option value="3">Tier 3</option></select>
+  </div>
+  <div class="hud">
+    <div class="box" style="cursor:pointer" onclick="StudentSession.openLogin()" title="Learner details">👤 <span id="hudStudent">Not Signed In</span></div>
+    <div class="box">🏆 <span id="hudScore" class="ok">0</span></div>
+    <div class="box">⏱ <span id="hudTimer">00:00</span></div>
+    <div class="box">Gates <span id="gCount" class="ok">0</span>/<span id="gLimit">0</span></div>
+    <div class="box">Output <span id="vStatus" class="bad">LOW (0)</span></div>
+  </div>
+</header>
+<main>
+  <section class="board">
+    <div class="toolbar">
+      <button class="tool active" data-tool="wire">🔌 Wire</button>
+      <button class="tool" data-tool="delete">🗑 Delete</button>
+      <button class="tool gate" data-tool="AND">AND</button><button class="tool gate" data-tool="OR">OR</button>
+      <button class="tool gate" data-tool="NOT">NOT</button><button class="tool gate" data-tool="XOR">XOR</button>
+      <button class="tool gate" data-tool="NAND">NAND</button><button class="tool gate" data-tool="NOR">NOR</button>
+      <button class="b-tt" onclick="TruthEngine.sweep()">📊 Sweep</button>
+      <button class="b-clr" onclick="LevelController.resetLevel()">Clear</button>
+      <button class="b-sol" id="solBtn" onclick="ModalUI.openSolution()">💡 Solution</button>
+      <button class="b-exp" onclick="ExportManager.openModal()">📤 Export</button>
+      <button id="edBtn" onclick="LevelEditor.open()">🛠 Editor</button>
+      <button onclick="ModalUI.open('artModal')">🎨 Art</button>
+      <button class="b-hub" onclick="TeacherHub.open()">🏫 Teacher Hub</button>
+      <button class="b-run" onclick="LevelController.verify()">🔓 Test Vault Lock</button>
+    </div>
+    <div class="rbar"><div id="restrictInfo"></div><div id="modeBadge"></div></div>
+    <div class="cwrap"><canvas id="cv" width="760" height="445"></canvas></div>
+  </section>
+  <aside>
+    <h2><span>Vault Specification</span><span id="ptsTag" style="font-size:.78rem;color:var(--green)"></span></h2>
+    <div class="brief"><div id="briefing"></div><div id="goalExpr" class="expr"></div><div id="liveExpr" class="expr" style="color:#38bdf8"></div></div>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;margin-bottom:5px"><strong>Truth Table Verification (<span id="rowCount">4</span> states)</strong><span style="font-size:.72rem;color:var(--muted)">Click row to test</span></div>
+      <table id="tt"></table>
+    </div>
+    <div class="ref"><strong>Boolean Gate Reference</strong>
+      <div>AND : 1 only if ALL inputs = 1 | NAND: 0 only if ALL = 1</div>
+      <div>OR  : 1 if ANY input = 1       | NOR : 1 only if ALL = 0</div>
+      <div>NOT : inverts 1 input (0↔1)    | XOR : 1 if inputs DIFFER</div></div>
+    <div class="log" id="log"></div>
+  </aside>
+</main>
+
+<div id="loginModal" class="modal"><div class="mc" style="max-width:460px">
+  <div class="mh"><h3>Learner Sign-In</h3></div>
+  <div class="mb">
+    <p style="margin:0;color:var(--muted)">Enter your <strong>5 or 6-digit Admin Number</strong>. Scores are kept on this browser and exported at the end of class.</p>
+    <div class="fg"><label>Admin Number (5–6 digits) *</label><input id="inAdmin" class="ui" maxlength="6" inputmode="numeric" placeholder="104829"></div>
+    <div class="fg"><label>Full Name *</label><input id="inName" class="ui" placeholder="e.g. Thabo Ndlovu"></div>
+    <div class="fg"><label>Class / Grade Group *</label><input id="inClass" class="ui" placeholder="e.g. 9A"></div>
+    <div id="loginErr" class="bad" style="font-size:.78rem;min-height:16px"></div>
+  </div>
+  <div class="mf"><button class="b-run" style="margin-left:0" onclick="StudentSession.saveProfile()">Start Session</button></div>
+</div></div>
+
+<div id="solutionModal" class="modal"><div class="mc">
+  <div class="mh"><h3 id="solTitle"></h3><button onclick="ModalUI.close('solutionModal')">✕</button></div>
+  <div id="solSteps" class="mb"></div>
+  <div class="mf"><button class="b-sol" onclick="ModalUI.close('solutionModal')">Back to Circuit</button></div>
+</div></div>
+
+<div id="exportModal" class="modal"><div class="mc">
+  <div class="mh"><h3>📤 Export Learner Results</h3><button onclick="ModalUI.close('exportModal')">✕</button></div>
+  <div class="mb">
+    <div id="expBanner" class="brief"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="b-exp" onclick="ExportManager.downloadJSON()">⬇ .JSON Receipt (signed)</button>
+      <button class="b-tt" onclick="ExportManager.downloadCSV()">⬇ .CSV Row</button>
+      <button onclick="ExportManager.copy()">📋 Copy Receipt</button>
+    </div>
+    <textarea id="expPreview" class="ui" rows="10" readonly style="font-family:monospace;font-size:.75rem"></textarea>
+  </div>
+  <div class="mf"><button onclick="ModalUI.close('exportModal')">Done</button></div>
+</div></div>
+
+<div id="hubModal" class="modal"><div class="mc" style="max-width:940px">
+  <div class="mh"><h3>🏫 Teacher Hub — Assessment Control &amp; Class Marks Aggregator</h3><button onclick="ModalUI.close('hubModal')">✕</button></div>
+  <div class="mb" id="pinGate">
+    <p style="margin:0">Enter the Teacher PIN to unlock Test Mode, the Level Editor and the Class High-Score Table.</p>
+    <div style="display:flex;gap:8px"><input id="pinIn" class="ui" type="password" placeholder="Teacher PIN" style="width:160px" onkeydown="if(event.key==='Enter')TeacherHub.unlock()"><button class="b-hub" onclick="TeacherHub.unlock()">Unlock</button></div>
+    <div id="pinErr" class="bad" style="font-size:.78rem"></div>
+  </div>
+  <div class="mb" id="hubBody" style="display:none">
+    <div class="brief" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+      <div><strong>🔒 Formal Assessment / Test Mode</strong><div style="color:var(--muted);font-size:.76rem">Disables Show Solution, Practice Vaults, the Editor and learner switching. Exports are stamped TEST.</div></div>
+      <label style="display:flex;align-items:center;gap:7px;font-weight:700;cursor:pointer"><input type="checkbox" id="testToggle" onchange="TeacherHub.setTestMode(this.checked)"> Enable Test Mode</label>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      <label class="b-exp" style="padding:6px 10px;border-radius:6px;cursor:pointer;font-weight:600;font-size:.78rem;border:1px solid #34d399">📂 Import Student .JSON / .CSV (multiple)
+        <input type="file" accept=".json,.csv" multiple style="display:none" onchange="TeacherHub.importFiles(event)"></label>
+      <button onclick="TeacherHub.addCurrent()">➕ Add This Browser's Learner</button>
+      <button class="b-tt" onclick="TeacherHub.exportMaster()">⬇ Master Class CSV</button>
+      <button onclick="TeacherHub.changePin()">🔑 Change PIN</button>
+      <button class="b-clr" onclick="TeacherHub.clearAll()">Clear Table</button>
+    </div>
+    <div class="fg"><label>Or paste student JSON receipt(s) / CSV rows, then Import</label>
+      <div style="display:flex;gap:6px"><textarea id="pasteIn" class="ui" rows="2" style="flex:1" placeholder="Paste JSON or CSV here"></textarea><button onclick="TeacherHub.importPasted()">Import Text</button></div></div>
+    <div id="hubSummary" class="brief"></div>
+    <div style="max-height:260px;overflow:auto;border:1px solid var(--border);border-radius:6px"><table id="hubTable"><thead></thead><tbody></tbody></table></div>
+    <div id="hubDetail" class="brief" style="display:none"></div>
+  </div>
+  <div class="mf"><button onclick="ModalUI.close('hubModal')">Close Hub</button></div>
+</div></div>
+
+<div id="editorModal" class="modal"><div class="mc">
+  <div class="mh"><h3>🛠 Level &amp; Gate-Restriction Editor (teacher)</h3><button onclick="ModalUI.close('editorModal')">✕</button></div>
+  <div class="mb">
+    <div class="grid2">
+      <div class="fg"><label>Title</label><input id="edTitle" class="ui"></div>
+      <div class="fg"><label>Base Score</label><input id="edBase" class="ui" type="number" min="25" step="25"></div>
+      <div class="fg"><label>Max Gates</label><input id="edGates" class="ui" type="number" min="1" max="10"></div>
+      <div class="fg"><label>Par Time (s)</label><input id="edPar" class="ui" type="number" min="15" step="15"></div>
+    </div>
+    <div class="fg"><label>Briefing</label><textarea id="edBrief" class="ui" rows="2"></textarea></div>
+    <div class="fg"><label>Banned gates</label><div id="edBan" style="display:flex;gap:12px;flex-wrap:wrap"></div></div>
+    <div class="fg"><label>Target outputs (comma-separated 0/1, one per truth-table row)</label><input id="edTargets" class="ui"></div>
+    <div style="display:flex;gap:8px"><button class="b-run" style="margin-left:0" onclick="LevelEditor.apply()">Apply to Current Level</button><button class="b-tt" onclick="LevelEditor.copyJson()">📋 Copy Level JSON</button></div>
+  </div>
+  <div class="mf"><button onclick="ModalUI.close('editorModal')">Close</button></div>
+</div></div>
+
+<div id="artModal" class="modal"><div class="mc" style="max-width:540px">
+  <div class="mh"><h3>🎨 Offline Art Customizer</h3><button onclick="ModalUI.close('artModal')">✕</button></div>
+  <div class="mb">
+    <p style="margin:0;color:var(--muted)">Upload local images; invalid or unset images fall back to built-in vector art.</p>
+    <div class="fg"><label>Background</label><input type="file" accept="image/*" onchange="ArtRegistry.upload('background',event)"></div>
+    <div class="fg"><label>Input sprite</label><input type="file" accept="image/*" onchange="ArtRegistry.upload('input',event)"></div>
+    <div class="fg"><label>Output sprite</label><input type="file" accept="image/*" onchange="ArtRegistry.upload('output',event)"></div>
+    <div class="fg"><label>Gate sprite</label><input type="file" accept="image/*" onchange="ArtRegistry.upload('gate',event)"></div>
+  </div>
+  <div class="mf"><button class="b-clr" onclick="ArtRegistry.reset()">Reset Default Art</button><button onclick="ModalUI.close('artModal')">Done</button></div>
+</div></div>
+
+<script>
+/* ===== MODULE 1: OFFLINE GUARD, INTEGRITY, ART ===== */
+const OfflineGuard = (() => ({
+  enforce() {
+    if (typeof window.fetch !== 'function') return;
+    const orig = window.fetch.bind(window);
+    window.fetch = (r, i) => {
+      const u = typeof r === 'string' ? r : (r && r.url) || '';
+      if (/^https?:\/\//i.test(u) && !u.startsWith(location.origin)) return Promise.reject(new Error('External network access disabled (offline mode).'));
+      return orig(r, i);
+    };
+  }
+}))();
+
+/* Receipt tamper-evidence: a deterrent against casual edits, not cryptographic security. */
+const Integrity = (() => {
+  const SALT = 'LGVB4-classroom-receipt';
+  function h(str) {
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+  const body = p => JSON.stringify([p.student, p.summary, p.levels, !!p.assessmentMode, p.exportedAt]);
+  return { sign: p => h(SALT + body(p)), verify: p => p.integrity === h(SALT + body(p)) };
+})();
+
+const ArtRegistry = (() => {
+  const images = { background: null, input: null, output: null, gate: null };
+  function upload(slot, ev) {
+    const f = ev.target.files && ev.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => {
+      const img = new Image();
+      img.onload = () => { images[slot] = img; ConsoleLogger.log(`Loaded "${slot}" art.`, 'l-ok'); };
+      img.onerror = () => { images[slot] = null; ConsoleLogger.log(`Invalid image for "${slot}"; vector fallback.`, 'l-err'); };
+      img.src = rd.result;
+    };
+    rd.readAsDataURL(f);
+  }
+  function reset() { Object.keys(images).forEach(k => images[k] = null); ConsoleLogger.log('Art reset to vector graphics.', 'l-info'); }
+  return { images, upload, reset };
+})();
+
+/* ===== MODULE 2: LEVELS ===== */
+const GATE_TYPES = ['AND', 'OR', 'NOT', 'XOR', 'NAND', 'NOR'];
+const LEVELS = [
+  { id: 1, tier: 1, title: 'Vault 1: Dual Keycard Lock (AND)', baseScore: 100, parSeconds: 60, maxGates: 2,
+    briefing: 'Both KEYCARD_A and BADGE_B must be 1 to unlock VAULT_BOLT. Only row (1, 1) outputs 1.',
+    disabledGates: ['NOT', 'XOR', 'NAND', 'NOR'], targetExpression: 'KEYCARD_A AND BADGE_B', targetOutputs: [0, 0, 0, 1],
+    nodes: [{ id: 'in_a', type: 'input', label: 'KEYCARD_A', x: 130, y: 140, val: 0 }, { id: 'in_b', type: 'input', label: 'BADGE_B', x: 130, y: 310, val: 0 }, { id: 'out_1', type: 'output', label: 'VAULT_BOLT', x: 610, y: 225, val: 0 }],
+    solutionSteps: [{ title: 'Place an AND gate', detail: 'Select AND and click near the centre of the board.' }, { title: 'Wire inputs to AND', detail: 'With 🔌 Wire: KEYCARD_A → AND, BADGE_B → AND.' }, { title: 'Wire AND to the lock', detail: 'AND → VAULT_BOLT, then Test Vault Lock.' }] },
+  { id: 2, tier: 1, title: 'Vault 2: Night Guard Override (NOT + OR)', baseScore: 150, parSeconds: 90, maxGates: 3,
+    briefing: 'INNER_DOOR unlocks (1) when OVERRIDE_KEY is 1 OR NIGHT_GUARD is 0. Invert NIGHT_GUARD with NOT, then combine with OR.',
+    disabledGates: ['XOR', 'NAND', 'NOR'], targetExpression: 'OVERRIDE_KEY OR (NOT NIGHT_GUARD)', targetOutputs: [1, 0, 1, 1],
+    nodes: [{ id: 'in_a', type: 'input', label: 'OVERRIDE_KEY', x: 130, y: 130, val: 0 }, { id: 'in_b', type: 'input', label: 'NIGHT_GUARD', x: 130, y: 320, val: 1 }, { id: 'out_1', type: 'output', label: 'INNER_DOOR', x: 610, y: 225, val: 0 }],
+    solutionSteps: [{ title: 'Place NOT and OR', detail: 'NOT near (280,320), OR near (450,225).' }, { title: 'Invert NIGHT_GUARD', detail: 'NIGHT_GUARD → NOT, NOT → OR.' }, { title: 'Finish', detail: 'OVERRIDE_KEY → OR, OR → INNER_DOOR, test.' }] },
+  { id: 3, tier: 2, title: 'Vault 3: Laser Grid Disarm (XOR + AND)', baseScore: 200, parSeconds: 120, maxGates: 3,
+    briefing: 'CORE_VAULT unlocks (1) when LASER_1 and LASER_2 DIFFER (XOR = 1) AND MASTER_KEY is 1.',
+    disabledGates: ['NAND', 'NOR'], targetExpression: '(LASER_1 XOR LASER_2) AND MASTER_KEY', targetOutputs: [0, 0, 0, 1, 0, 1, 0, 0],
+    nodes: [{ id: 'in_a', type: 'input', label: 'LASER_1', x: 130, y: 110, val: 1 }, { id: 'in_b', type: 'input', label: 'LASER_2', x: 130, y: 225, val: 0 }, { id: 'in_c', type: 'input', label: 'MASTER_KEY', x: 130, y: 340, val: 1 }, { id: 'out_1', type: 'output', label: 'CORE_VAULT', x: 610, y: 225, val: 0 }],
+    solutionSteps: [{ title: 'Place XOR and AND', detail: 'XOR near (310,165), AND near (470,225).' }, { title: 'Compare lasers', detail: 'LASER_1 → XOR, LASER_2 → XOR.' }, { title: 'Combine', detail: 'XOR → AND, MASTER_KEY → AND, AND → CORE_VAULT.' }] },
+  { id: 4, tier: 2, title: 'Vault 4: Silent Alarm Interlock (NOR + AND)', baseScore: 250, parSeconds: 135, maxGates: 3,
+    briefing: 'QUIET_VAULT opens (1) only when BOTH MOTION_1 and MOTION_2 are 0 (NOR) AND TECH_PASS is 1.',
+    disabledGates: ['OR', 'XOR'], targetExpression: '(MOTION_1 NOR MOTION_2) AND TECH_PASS', targetOutputs: [0, 1, 0, 0, 0, 0, 0, 0],
+    nodes: [{ id: 'in_a', type: 'input', label: 'MOTION_1', x: 130, y: 110, val: 0 }, { id: 'in_b', type: 'input', label: 'MOTION_2', x: 130, y: 225, val: 0 }, { id: 'in_c', type: 'input', label: 'TECH_PASS', x: 130, y: 340, val: 1 }, { id: 'out_1', type: 'output', label: 'QUIET_VAULT', x: 610, y: 225, val: 0 }],
+    solutionSteps: [{ title: 'Place NOR and AND', detail: 'NOR near (310,165), AND near (470,225).' }, { title: 'Motion sensors', detail: 'MOTION_1 → NOR, MOTION_2 → NOR.' }, { title: 'Gate with TECH_PASS', detail: 'NOR → AND, TECH_PASS → AND, AND → QUIET_VAULT.' }] },
+  { id: 5, tier: 3, title: 'Vault 5: Restricted Hardware — OR using only NAND', baseScore: 300, parSeconds: 180, maxGates: 3,
+    briefing: 'AND, OR and NOT chips are damaged! Build an OR lock (unlocks if SENSOR_A = 1 OR SENSOR_B = 1) using ONLY NAND gates (max 3).',
+    disabledGates: ['AND', 'OR', 'NOT', 'XOR', 'NOR'], targetExpression: 'SENSOR_A OR SENSOR_B (NAND only)', targetOutputs: [0, 1, 1, 1],
+    nodes: [{ id: 'in_a', type: 'input', label: 'SENSOR_A', x: 130, y: 140, val: 0 }, { id: 'in_b', type: 'input', label: 'SENSOR_B', x: 130, y: 310, val: 0 }, { id: 'out_1', type: 'output', label: 'BACKUP_BOLT', x: 620, y: 225, val: 0 }],
+    solutionSteps: [{ title: 'NAND as NOT', detail: 'One input wired into a NAND acts as NOT. Place NAND_1 and NAND_2.' }, { title: 'Invert each sensor', detail: 'SENSOR_A → NAND_1, SENSOR_B → NAND_2.' }, { title: 'Combine', detail: 'Place NAND_3; NAND_1 → NAND_3, NAND_2 → NAND_3, NAND_3 → BACKUP_BOLT.' }] },
+  { id: 6, tier: 3, title: 'Vault 6: Dual-Key Parity Lock (XOR banned)', baseScore: 350, parSeconds: 210, maxGates: 5,
+    briefing: 'XOR is disabled! Unlock MASTER_VAULT only when KEY_1 and KEY_2 DIFFER, using AND, OR and NOT.',
+    disabledGates: ['XOR', 'NAND', 'NOR'], targetExpression: '(KEY_1 AND NOT KEY_2) OR (NOT KEY_1 AND KEY_2)', targetOutputs: [0, 1, 1, 0],
+    nodes: [{ id: 'in_a', type: 'input', label: 'KEY_1', x: 115, y: 140, val: 0 }, { id: 'in_b', type: 'input', label: 'KEY_2', x: 115, y: 310, val: 1 }, { id: 'out_1', type: 'output', label: 'MASTER_VAULT', x: 645, y: 225, val: 0 }],
+    solutionSteps: [{ title: 'Two NOT gates', detail: 'KEY_1 → NOT_1, KEY_2 → NOT_2.' }, { title: 'Two AND branches', detail: 'KEY_1 & NOT_2 → AND_1; NOT_1 & KEY_2 → AND_2.' }, { title: 'Join with OR', detail: 'AND_1 → OR, AND_2 → OR, OR → MASTER_VAULT.' }] }
+];
+LEVELS.forEach(l => { l.curriculumTag = `Tier ${l.tier}`; });
+
+const LevelCols = {
+  headers: () => LEVELS.flatMap(l => [`L${l.id}_Score`, `L${l.id}_Fails`, `L${l.id}_Secs`, `L${l.id}_Hint`]),
+  values: levels => LEVELS.flatMap(l => {
+    const r = (levels || []).find(x => x.levelId === l.id) || {};
+    return [r.earnedScore || 0, r.failedAttempts == null ? '' : r.failedAttempts, r.timeSeconds == null ? '' : r.timeSeconds, r.solutionViewed == null ? '' : (r.solutionViewed ? 1 : 0)];
+  })
+};
+
+/* ===== MODULE 3: TRUTH ENGINE ===== */
+const TruthEngine = (() => {
+  let timer = null;
+  function evalGate(type, inp) {
+    const a = inp[0] || 0, b = inp.length > 1 ? inp[1] : a;
+    switch (type) {
+      case 'AND': return a && b ? 1 : 0; case 'OR': return a || b ? 1 : 0; case 'NOT': return a ? 0 : 1;
+      case 'XOR': return a !== b ? 1 : 0; case 'NAND': return a && b ? 0 : 1; case 'NOR': return a || b ? 0 : 1;
+      default: return 0;
+    }
+  }
+  function rows(n) { const out = []; for (let m = 0; m < (1 << n); m++) { const bits = []; for (let b = n - 1; b >= 0; b--) bits.push((m >> b) & 1); out.push(bits); } return out; }
+  function propagate(nodes, wires) {
+    nodes.forEach(n => { if (n.type !== 'input') n.val = 0; });
+    for (let p = 0; p < nodes.length + 3; p++) nodes.forEach(n => {
+      if (n.type === 'input') return;
+      const inc = wires.filter(w => w.to === n.id).map(w => { const s = nodes.find(x => x.id === w.from); return s ? s.val : 0; });
+      n.val = !inc.length ? 0 : n.type === 'output' ? (inc.some(v => v === 1) ? 1 : 0) : evalGate(n.type, inc);
+    });
+  }
+  function simulate(nodes, wires, vec) {
+    const sim = nodes.map(n => ({ ...n }));
+    sim.filter(n => n.type === 'input').forEach((n, i) => n.val = vec[i] || 0);
+    propagate(sim, wires);
+    const o = sim.find(n => n.type === 'output'); return o ? o.val : 0;
+  }
+  function liveExpr(nodes, wires, id, d = 0) {
+    if (d > 8) return '...';
+    const n = nodes.find(x => x.id === id); if (!n) return '?';
+    if (n.type === 'input') return n.label;
+    const inc = wires.filter(w => w.to === n.id).map(w => liveExpr(nodes, wires, w.from, d + 1));
+    if (!inc.length) return n.type === 'output' ? 'UNWIRED' : `${n.type}(?)`;
+    if (n.type === 'output') return inc.join(' OR ');
+    if (n.type === 'NOT') return `NOT(${inc[0]})`;
+    if (inc.length === 1) return `${n.type}(${inc[0]}, ${inc[0]})`;
+    return `(${inc.join(` ${n.type} `)})`;
+  }
+  function evaluateAll(level, nodes, wires) {
+    const ins = nodes.filter(n => n.type === 'input');
+    const results = rows(ins.length).map((vec, idx) => {
+      const actual = simulate(nodes, wires, vec), expected = level.targetOutputs[idx] !== undefined ? level.targetOutputs[idx] : 0;
+      return { idx, vec, actual, expected, match: actual === expected };
+    });
+    const rowsPassed = results.filter(r => r.match).length;
+    return { results, rowsPassed, totalRows: results.length, allPassed: rowsPassed === results.length };
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  function sweep() {
+    stop();
+    const n = LevelController.getState().nodes.filter(x => x.type === 'input').length, total = 1 << n;
+    let i = 0;
+    ConsoleLogger.log(`Sweeping all ${total} input states...`, 'l-info');
+    LevelController.applyRow(0);
+    timer = setInterval(() => {
+      if (++i >= total) { stop(); LevelController.clearActiveRow(); ConsoleLogger.log('Sweep complete.', 'l-ok'); return; }
+      LevelController.applyRow(i);
+    }, 650);
+  }
+  return { evalGate, rows, propagate, evaluateAll, liveExpr, stop, sweep };
+})();
+
+/* ===== MODULE 4: PRACTICE GENERATOR ===== */
+const PracticeGenerator = (() => {
+  const SENS = ['KEYCARD', 'BIOMETRIC', 'LASER', 'MOTION', 'THERMAL', 'PRESSURE', 'OVERRIDE', 'BADGE'], VAULTS = ['VAULT_ALPHA', 'CRYO_DOOR', 'LASER_CORE', 'ARMORY_BOLT', 'APEX_LOCK'];
+  const pick = (arr, k) => { const c = [...arr], o = []; while (o.length < k && c.length) o.push(c.splice(Math.floor(Math.random() * c.length), 1)[0]); return o; };
+  function generate() {
+    if (TeacherHub.isTestMode()) { ConsoleLogger.log('Practice Vaults are locked in Test Mode.', 'l-err'); return; }
+    const tier = Number(document.getElementById('tierSel').value) || 1, n = tier === 1 ? 2 : 3;
+    const L = pick(SENS, n), out = pick(VAULTS, 1)[0];
+    const nodes = L.map((lb, i) => ({ id: 'in_' + i, type: 'input', label: lb, x: 125, y: n === 2 ? (i ? 310 : 140) : 110 + i * 115, val: 0 }));
+    nodes.push({ id: 'out_1', type: 'output', label: out, x: 620, y: 225, val: 0 });
+    let dis, max, base, expr, fn, steps;
+    if (tier === 1) {
+      const g = Math.random() < .5 ? 'AND' : 'OR'; dis = GATE_TYPES.filter(x => x !== 'AND' && x !== 'OR'); max = 2; base = 100;
+      expr = `${L[0]} ${g} ${L[1]}`; fn = ([a, b]) => TruthEngine.evalGate(g, [a, b]);
+      steps = [{ title: `Place ${g}`, detail: 'Place it mid-board.' }, { title: 'Wire inputs', detail: `${L[0]} and ${L[1]} → ${g}.` }, { title: 'Wire output', detail: `${g} → ${out}, then test.` }];
+    } else if (tier === 2) {
+      const g1 = pick(['AND', 'OR', 'XOR'], 1)[0], g2 = pick(['AND', 'OR'], 1)[0]; dis = ['NAND', 'NOR']; max = 3; base = 200;
+      expr = `(${L[0]} ${g1} ${L[1]}) ${g2} ${L[2]}`; fn = ([a, b, c]) => TruthEngine.evalGate(g2, [TruthEngine.evalGate(g1, [a, b]), c]);
+      steps = [{ title: `Place ${g1} and ${g2}`, detail: 'Two gates, left to right.' }, { title: `First stage`, detail: `${L[0]} and ${L[1]} → ${g1}.` }, { title: 'Second stage', detail: `${g1} and ${L[2]} → ${g2} → ${out}.` }];
+    } else {
+      dis = ['AND', 'OR', 'NOT', 'XOR', 'NOR']; max = 3; base = 300;
+      expr = `NOT(NAND(${L[0]}, ${L[1]}) NAND ${L[2]}) (NAND only)`;
+      fn = ([a, b, c]) => { const x = TruthEngine.evalGate('NAND', [a, b]), y = TruthEngine.evalGate('NAND', [x, c]); return TruthEngine.evalGate('NAND', [y, y]); };
+      steps = [{ title: 'NAND_1', detail: `${L[0]}, ${L[1]} → NAND_1.` }, { title: 'NAND_2', detail: `NAND_1 and ${L[2]} → NAND_2.` }, { title: 'NAND_3 as NOT', detail: `NAND_2 → NAND_3 (single wire = NOT) → ${out}.` }];
+    }
+    LevelController.loadCustom({ id: 'practice_' + Date.now(), isPractice: true, tier, curriculumTag: 'Practice', title: `🎲 Practice (Tier ${tier}): ${out}`,
+      briefing: `Build a circuit matching the target truth table for ${out} within ${max} gates.`, baseScore: base, parSeconds: 90 + tier * 30, maxGates: max,
+      disabledGates: dis, targetExpression: expr, targetOutputs: TruthEngine.rows(n).map(fn), nodes, solutionSteps: steps });
+    ConsoleLogger.log(`New Tier ${tier} Practice Vault generated (not scored).`, 'l-info');
+  }
+  return { generate };
+})();
+
+/* ===== MODULE 5: STUDENT SESSION, SCORING, EXPORT ===== */
+const StudentSession = (() => {
+  const KEY = 'logicgate_v4_student_session', ALL = 'logicgate_v4_sessions';
+  let session = { student: { adminNo: '', fullName: '', classGroup: '' }, records: {}, practiceCompleted: 0 };
+  const valid = v => /^\d{5,6}$/.test(String(v || '').trim());
+  function init() {
+    try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.student) session = s; } catch (e) { /* ignore */ }
+    updateHud();
+    if (!valid(session.student.adminNo) || !session.student.fullName) openLogin();
+  }
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(session));
+      if (session.student.adminNo) { const all = JSON.parse(localStorage.getItem(ALL) || '{}'); all[session.student.adminNo] = session; localStorage.setItem(ALL, JSON.stringify(all)); }
+    } catch (e) { /* ignore */ }
+    updateHud();
+  }
+  function openLogin() {
+    if (TeacherHub.isTestMode() && valid(session.student.adminNo)) { ConsoleLogger.log('Learner details are locked in Test Mode.', 'l-warn'); return; }
+    document.getElementById('inAdmin').value = session.student.adminNo || '';
+    document.getElementById('inName').value = session.student.fullName || '';
+    document.getElementById('inClass').value = session.student.classGroup || '';
+    document.getElementById('loginErr').textContent = '';
+    ModalUI.open('loginModal');
+  }
+  function saveProfile() {
+    const a = document.getElementById('inAdmin').value.trim(), n = document.getElementById('inName').value.trim(), c = document.getElementById('inClass').value.trim(), e = document.getElementById('loginErr');
+    if (!valid(a)) { e.textContent = 'Admin Number must be exactly 5 or 6 digits (e.g. 104829).'; return; }
+    if (!n) { e.textContent = 'Please enter your Full Name.'; return; }
+    if (!c) { e.textContent = 'Please enter your Class (e.g. 9A).'; return; }
+    if (a !== session.student.adminNo) { /* each Admin No gets its own record set: no score carry-over */
+      let all = {}; try { all = JSON.parse(localStorage.getItem(ALL) || '{}'); } catch (x) { /* ignore */ }
+      session = all[a] || { student: {}, records: {}, practiceCompleted: 0 };
+    }
+    session.student = { adminNo: a, fullName: n, classGroup: c };
+    save(); ModalUI.close('loginModal');
+    ConsoleLogger.log(`Signed in: ${n} (#${a}, ${c})`, 'l-ok');
+  }
+  function rec(level) {
+    if (level.isPractice) return null;
+    if (!session.records[level.id]) session.records[level.id] = { levelId: level.id, title: level.title, unlocked: false, baseScore: level.baseScore, earnedScore: 0, gatesUsed: 0, maxGates: level.maxGates, disabledGates: [...level.disabledGates], failedAttempts: 0, timeSeconds: 0, parSeconds: level.parSeconds, solutionViewed: false, rowsPassed: 0, totalRows: level.targetOutputs.length };
+    return session.records[level.id];
+  }
+  function recordFail(level, passed, total) { const r = rec(level); if (!r) return; r.failedAttempts++; r.rowsPassed = Math.max(r.rowsPassed, passed); r.totalRows = total; save(); }
+  function markHint(level) { const r = rec(level); if (r) { r.solutionViewed = true; save(); } }
+  function addSecond(level) { const r = rec(level); if (r && !r.unlocked) { r.timeSeconds++; save(); } }
+  /* points = base + efficiency(+10/unused gate) + speed(+10% if <= half par) - fails(5 each) - overtime(1 per 15s, cap 25% base) - hint(50%) */
+  function points(level, gates, fails, secs, hint) {
+    const b = level.baseScore, eff = Math.max(0, (level.maxGates - gates) * 10), speed = secs > 0 && secs <= level.parSeconds / 2 ? Math.round(b * .1) : 0;
+    const late = Math.min(Math.round(b * .25), Math.floor(Math.max(0, secs - level.parSeconds) / 15)), pen = hint ? Math.round(b * .5) : 0;
+    return Math.max(10, b + eff + speed - fails * 5 - late - pen);
+  }
+  function recordUnlock(level, gates, total) {
+    if (level.isPractice) { session.practiceCompleted++; save(); return points(level, gates, 0, 0, false); }
+    const r = rec(level), e = points(level, gates, r.failedAttempts, r.timeSeconds, r.solutionViewed);
+    if (!r.unlocked || e > r.earnedScore) { r.unlocked = true; r.earnedScore = e; r.gatesUsed = gates; r.rowsPassed = total; r.totalRows = total; }
+    save(); return r.earnedScore;
+  }
+  function buildPayload() {
+    const levels = LEVELS.map(l => session.records[l.id] ? { ...session.records[l.id] } : { levelId: l.id, title: l.title, unlocked: false, baseScore: l.baseScore, earnedScore: 0, gatesUsed: 0, maxGates: l.maxGates, disabledGates: [...l.disabledGates], failedAttempts: 0, timeSeconds: 0, parSeconds: l.parSeconds, solutionViewed: false, rowsPassed: 0, totalRows: l.targetOutputs.length });
+    const sum = k => levels.reduce((a, l) => a + l[k], 0);
+    return { schemaVersion: '2.0', exportedAt: new Date().toISOString(), assessmentMode: TeacherHub.isTestMode(), student: { ...session.student },
+      summary: { totalScore: sum('earnedScore'), vaultsUnlocked: levels.filter(l => l.unlocked).length, totalVaults: LEVELS.length, totalFailedAttempts: sum('failedAttempts'), totalTimeSeconds: sum('timeSeconds'), solutionsViewedCount: levels.filter(l => l.solutionViewed).length, practiceVaultsCompleted: session.practiceCompleted }, levels };
+  }
+  function payload() { const p = buildPayload(); p.integrity = Integrity.sign(p); return p; }
+  function updateHud() {
+    document.getElementById('hudStudent').textContent = session.student.adminNo ? `${session.student.fullName} (#${session.student.adminNo} • ${session.student.classGroup})` : 'Click to Sign In';
+    document.getElementById('hudScore').textContent = buildPayload().summary.totalScore;
+  }
+  return { init, openLogin, saveProfile, recordFail, markHint, addSecond, recordUnlock, payload };
+})();
+
+const ExportManager = (() => {
+  function openModal() {
+    const p = StudentSession.payload();
+    if (!p.student.adminNo) { StudentSession.openLogin(); return; }
+    const s = p.summary;
+    document.getElementById('expBanner').innerHTML = `<strong>${esc(p.student.fullName)}</strong> (#${p.student.adminNo} | ${esc(p.student.classGroup)})<br>Score <strong class="ok">${s.totalScore}</strong> • Vaults ${s.vaultsUnlocked}/${s.totalVaults} • Failed ${s.totalFailedAttempts} • Time ${s.totalTimeSeconds}s • Hints ${s.solutionsViewedCount}`;
+    document.getElementById('expPreview').value = JSON.stringify(p, null, 2);
+    ModalUI.open('exportModal');
+  }
+  function download(name, mime, content) {
+    const url = URL.createObjectURL(new Blob([content], { type: mime })), a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  function downloadJSON() { const p = StudentSession.payload(), f = `vault_result_${p.student.adminNo}_${p.exportedAt.replace(/[:.]/g, '-').slice(0, 19)}.json`; download(f, 'application/json', JSON.stringify(p, null, 2)); ConsoleLogger.log(`Downloaded ${f}`, 'l-ok'); }
+  function downloadCSV() {
+    const p = StudentSession.payload(), s = p.summary;
+    const head = ['AdminNo', 'FullName', 'ClassGroup', 'TotalScore', 'VaultsUnlocked', 'TotalVaults', 'FailedAttempts', 'TotalTimeSeconds', 'SolutionsViewed', 'AssessmentMode', ...LevelCols.headers(), 'ExportedAt'];
+    const row = [p.student.adminNo, csvCell(p.student.fullName), csvCell(p.student.classGroup), s.totalScore, s.vaultsUnlocked, s.totalVaults, s.totalFailedAttempts, s.totalTimeSeconds, s.solutionsViewedCount, p.assessmentMode ? 'TEST_MODE' : 'PRACTICE', ...LevelCols.values(p.levels), p.exportedAt];
+    download(`vault_result_${p.student.adminNo}.csv`, 'text/csv', head.join(',') + '\n' + row.join(','));
+    ConsoleLogger.log('Downloaded CSV row (CSV imports are unverified; prefer the JSON receipt).', 'l-ok');
+  }
+  function copy() { const t = document.getElementById('expPreview'); t.select(); document.execCommand('copy'); ConsoleLogger.log('Receipt copied.', 'l-info'); }
+  return { openModal, download, downloadJSON, downloadCSV, copy };
+})();
+
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const csvCell = v => { let t = String(v == null ? '' : v); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
+
+/* ===== MODULE 6: TEACHER HUB ===== */
+const TeacherHub = (() => {
+  const PIN_KEY = 'logicgate_v4_teacher_pin', REC_KEY = 'logicgate_v4_teacher_records', MODE_KEY = 'logicgate_v4_assessment_mode';
+  const getPin = () => localStorage.getItem(PIN_KEY) || '1234';
+  let unlocked = false, testMode = localStorage.getItem(MODE_KEY) === 'true', records = {}, selected = null, lastMsg = '';
+  const stats = { added: 0, replaced: 0, kept: 0, rejected: 0 };
+  const persist = () => { try { localStorage.setItem(REC_KEY, JSON.stringify(records)); } catch (e) { /* ignore */ } };
+  const lvl = (r, id) => (r.levels || []).find(x => x.levelId === id) || {};
+  function init() { try { records = JSON.parse(localStorage.getItem(REC_KEY) || '{}') || {}; } catch (e) { records = {}; } applyMode(); }
+  const isTestMode = () => testMode, isUnlocked = () => unlocked;
+  function open() {
+    document.getElementById('pinIn').value = ''; document.getElementById('pinErr').textContent = '';
+    document.getElementById('pinGate').style.display = unlocked ? 'none' : 'flex';
+    document.getElementById('hubBody').style.display = unlocked ? 'flex' : 'none';
+    document.getElementById('testToggle').checked = testMode;
+    if (unlocked) render();
+    ModalUI.open('hubModal');
+  }
+  function unlock() {
+    if (document.getElementById('pinIn').value.trim() === getPin()) {
+      unlocked = true; document.getElementById('pinGate').style.display = 'none'; document.getElementById('hubBody').style.display = 'flex';
+      document.getElementById('testToggle').checked = testMode; render();
+    } else document.getElementById('pinErr').textContent = 'Incorrect PIN.';
+  }
+  function changePin() {
+    if (!unlocked) return;
+    const n = prompt('New teacher PIN (4-8 digits):');
+    if (n && /^\d{4,8}$/.test(n.trim())) { localStorage.setItem(PIN_KEY, n.trim()); ConsoleLogger.log('Teacher PIN updated.', 'l-ok'); }
+    else if (n) ConsoleLogger.log('PIN must be 4-8 digits; unchanged.', 'l-err');
+  }
+  function setTestMode(on) {
+    testMode = !!on; localStorage.setItem(MODE_KEY, String(testMode)); applyMode();
+    ConsoleLogger.log(testMode ? 'FORMAL TEST MODE on: solutions, practice, editor and learner switching locked.' : 'Test Mode off: classroom practice mode.', 'l-warn');
+  }
+  function applyMode() {
+    ['solBtn', 'practiceBtn', 'edBtn'].forEach(id => { document.getElementById(id).disabled = testMode; });
+    document.getElementById('modeBadge').innerHTML = testMode ? '<span class="pill p-test">🔒 TEST MODE</span>' : '<span class="pill p-ok">Practice Mode</span>';
+  }
+  function parseCSV(t) {
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < t.length; i++) {
+      const c = t[i];
+      if (q) { if (c === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+      else if (c === '"') q = true; else if (c === ',') { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows.filter(r => r.some(x => x.trim() !== ''));
+  }
+  function csvToPayloads(text) {
+    const rows = parseCSV(text); if (rows.length < 2) return [];
+    const head = rows[0].map(h => h.trim());
+    return rows.slice(1).map(r => {
+      const o = {}; head.forEach((h, i) => { o[h] = (r[i] || '').trim(); });
+      const n = k => Number(o[k]) || 0, opt = k => (o[k] === undefined || o[k] === '') ? null : Number(o[k]);
+      return { schemaVersion: '1.0', source: 'csv', exportedAt: o.ExportedAt || '', assessmentMode: /TEST/.test(o.AssessmentMode || o.Mode || ''),
+        student: { adminNo: o.AdminNo, fullName: o.FullName, classGroup: o.ClassGroup },
+        summary: { totalScore: n('TotalScore'), vaultsUnlocked: n('VaultsUnlocked'), totalVaults: n('TotalVaults') || LEVELS.length, totalFailedAttempts: n('FailedAttempts'), totalTimeSeconds: n('TotalTimeSeconds'), solutionsViewedCount: n('SolutionsViewed') },
+        levels: LEVELS.map(l => ({ levelId: l.id, title: l.title, maxGates: l.maxGates, parSeconds: l.parSeconds, earnedScore: n(`L${l.id}_Score`), unlocked: n(`L${l.id}_Score`) > 0, failedAttempts: opt(`L${l.id}_Fails`), timeSeconds: opt(`L${l.id}_Secs`), solutionViewed: opt(`L${l.id}_Hint`) === null ? null : opt(`L${l.id}_Hint`) === 1 })) };
+    }).filter(p => p.student.adminNo);
+  }
+  /* Dedupe: one record per Admin No; the most recent export wins. */
+  function ingest(o) {
+    if (!o || !o.student || !/^\d{5,6}$/.test(String(o.student.adminNo || '').trim()) || !o.summary) { stats.rejected++; return; }
+    o.student.adminNo = String(o.student.adminNo).trim();
+    o.verified = !!(o.integrity && o.source !== 'csv' && Integrity.verify(o));
+    const old = records[o.student.adminNo];
+    if (old) { if (String(o.exportedAt) < String(old.exportedAt)) { stats.kept++; return; } stats.replaced++; } else stats.added++;
+    records[o.student.adminNo] = o; persist();
+  }
+  function ingestText(text) {
+    const t = text.trim(); if (!t) return;
+    if (t[0] === '{' || t[0] === '[') {
+      let j; try { j = JSON.parse(t); } catch (e) { try { j = JSON.parse('[' + t.replace(/}\s*{/g, '},{') + ']'); } catch (e2) { stats.rejected++; return; } }
+      (Array.isArray(j) ? j : [j]).forEach(ingest);
+    } else csvToPayloads(t).forEach(ingest);
+  }
+  const reset = () => { stats.added = stats.replaced = stats.kept = stats.rejected = 0; };
+  function report(n) {
+    lastMsg = `Last import (${n} source${n === 1 ? '' : 's'}): ${stats.added} new, ${stats.replaced} updated, ${stats.kept} older duplicate(s) ignored, ${stats.rejected} rejected.`;
+    ConsoleLogger.log(lastMsg, stats.rejected ? 'l-warn' : 'l-ok'); render();
+  }
+  function importFiles(ev) {
+    const files = Array.from(ev.target.files || []); if (!files.length) return; reset();
+    Promise.all(files.map(f => new Promise(res => { const r = new FileReader(); r.onload = () => { try { ingestText(String(r.result)); } catch (e) { stats.rejected++; } res(); }; r.onerror = () => { stats.rejected++; res(); }; r.readAsText(f); })))
+      .then(() => { ev.target.value = ''; report(files.length); });
+  }
+  function importPasted() { const el = document.getElementById('pasteIn'); if (!el.value.trim()) return; reset(); try { ingestText(el.value); } catch (e) { stats.rejected++; } el.value = ''; report(1); }
+  function addCurrent() { const p = StudentSession.payload(); if (!p.student.adminNo) { ConsoleLogger.log('No learner signed in on this browser.', 'l-err'); return; } reset(); ingest(p); report(1); }
+  function clearAll() { if (!confirm('Remove ALL records from the Teacher Hub?')) return; records = {}; selected = null; localStorage.removeItem(REC_KEY); render(); }
+  function removeOne(a) { delete records[a]; selected = null; persist(); render(); }
+  const sorted = () => Object.values(records).sort((a, b) => b.summary.totalScore - a.summary.totalScore || a.summary.totalTimeSeconds - b.summary.totalTimeSeconds);
+  function showDetail(a) { selected = a; renderDetail(); }
+  function renderDetail() {
+    const box = document.getElementById('hubDetail'), r = records[selected];
+    if (!r) { box.style.display = 'none'; return; }
+    box.style.display = 'block';
+    const rows = LEVELS.map(l => {
+      const x = lvl(r, l.id);
+      return `<tr><td>V${l.id}</td><td>${x.unlocked ? '<span class="ok">Unlocked</span>' : '<span class="bad">Not yet</span>'}</td><td>${x.earnedScore == null ? '–' : x.earnedScore} / ${l.baseScore}</td><td>${x.gatesUsed ? x.gatesUsed + '/' + l.maxGates : '–'}</td><td>${x.failedAttempts == null ? '–' : x.failedAttempts}</td><td>${x.timeSeconds == null ? '–' : x.timeSeconds + 's / ' + l.parSeconds + 's'}</td><td>${x.solutionViewed == null ? '–' : x.solutionViewed ? '💡 Yes' : 'No'}</td></tr>`;
+    }).join('');
+    box.innerHTML = `<strong>${esc(r.student.fullName)}</strong> (#${r.student.adminNo}, ${esc(r.student.classGroup)}) — exported ${esc(r.exportedAt)} ${r.verified ? '<span class="ok">✔ verified</span>' : '<span class="warn">⚠ unverified</span>'} <button onclick="TeacherHub.removeOne('${r.student.adminNo}')">Remove</button><table style="margin-top:6px"><thead><tr><th>Vault</th><th>Status</th><th>Score</th><th>Gates</th><th>Fails</th><th>Time / Par</th><th>Hint</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+  function render() {
+    const list = sorted(), total = list.length;
+    document.querySelector('#hubTable thead').innerHTML = '<tr><th>Rank</th><th>Admin No</th><th>Learner</th><th>Class</th><th>Total</th>' + LEVELS.map(l => `<th title="${esc(l.title)}">V${l.id}</th>`).join('') + '<th>Fails</th><th>Time</th><th>Hints</th><th>Mode</th><th>Src</th></tr>';
+    document.querySelector('#hubTable tbody').innerHTML = !total ? '<tr><td colspan="16" style="color:var(--muted);padding:12px">No student receipts imported yet.</td></tr>' : list.map((r, i) => {
+      const s = r.summary;
+      const cells = LEVELS.map(l => { const x = lvl(r, l.id); return `<td class="${x.unlocked ? 'ok' : ''}">${x.earnedScore || '–'}${x.solutionViewed ? ' 💡' : ''}</td>`; }).join('');
+      const src = r.verified ? '<span class="ok" title="Integrity verified">✔</span>' : r.source === 'csv' ? '<span class="warn" title="CSV: no integrity check">CSV</span>' : '<span class="bad" title="Modified or unsigned">⚠</span>';
+      return `<tr class="row" onclick="TeacherHub.showDetail('${r.student.adminNo}')"><td><strong>#${i + 1}</strong></td><td>${r.student.adminNo}</td><td style="text-align:left">${esc(r.student.fullName)}</td><td>${esc(r.student.classGroup)}</td><td class="ok"><strong>${s.totalScore}</strong></td>${cells}<td>${s.totalFailedAttempts}</td><td>${s.totalTimeSeconds}s</td><td>${s.solutionsViewedCount}</td><td>${r.assessmentMode ? 'TEST' : 'PRACT'}</td><td>${src}</td></tr>`;
+    }).join('');
+    const avg = total ? Math.round(list.reduce((a, r) => a + r.summary.totalScore, 0) / total) : 0;
+    const analytics = LEVELS.map(l => {
+      const rs = list.map(r => lvl(r, l.id)), done = rs.filter(x => x.unlocked).length;
+      const mean = k => { const v = rs.map(x => x[k]).filter(x => typeof x === 'number'); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : '–'; };
+      return `<tr><td>V${l.id}</td><td>${done}/${total}</td><td>${total ? Math.round(100 * done / total) : 0}%</td><td>${mean('failedAttempts')}</td><td>${mean('timeSeconds')}</td><td>${rs.filter(x => x.solutionViewed).length}</td></tr>`;
+    }).join('');
+    document.getElementById('hubSummary').innerHTML = `<strong>Class summary:</strong> ${total} learner(s) • average ${avg} • ${list.filter(r => !r.verified).length} unverified/CSV` + (lastMsg ? `<div style="color:var(--muted);font-size:.74rem">${esc(lastMsg)}</div>` : '') +
+      `<table style="margin-top:6px"><thead><tr><th>Vault</th><th>Completed</th><th>Rate</th><th>Avg Fails</th><th>Avg Secs</th><th>Hints</th></tr></thead><tbody>${analytics}</tbody></table><div style="color:var(--muted);font-size:.72rem;margin-top:4px">Click a learner for per-vault detail. Duplicate Admin Nos: newest export wins.</div>`;
+    renderDetail();
+  }
+  function exportMaster() {
+    const list = sorted(); if (!list.length) { ConsoleLogger.log('Nothing to export.', 'l-err'); return; }
+    const head = ['Rank', 'AdminNo', 'FullName', 'ClassGroup', 'TotalScore', 'VaultsUnlocked', 'TotalVaults', 'FailedAttempts', 'TotalTimeSeconds', 'SolutionsViewed', 'AssessmentMode', 'Verified', ...LevelCols.headers(), 'ExportedAt'];
+    const rows = list.map((p, i) => { const s = p.summary; return [i + 1, p.student.adminNo, csvCell(p.student.fullName), csvCell(p.student.classGroup), s.totalScore, s.vaultsUnlocked, s.totalVaults, s.totalFailedAttempts, s.totalTimeSeconds, s.solutionsViewedCount, p.assessmentMode ? 'TEST_MODE' : 'PRACTICE', p.verified ? 'YES' : 'NO', ...LevelCols.values(p.levels), csvCell(p.exportedAt)].join(','); });
+    ExportManager.download(`LogicGate_Class_Markbook_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv', head.join(',') + '\n' + rows.join('\n'));
+    ConsoleLogger.log(`Exported master markbook (${list.length} learners).`, 'l-ok');
+  }
+  return { init, isTestMode, isUnlocked, open, unlock, changePin, setTestMode, importFiles, importPasted, addCurrent, clearAll, removeOne, showDetail, exportMaster };
+})();
+
+/* ===== MODULE 7: LEVEL EDITOR (teacher-only) ===== */
+const LevelEditor = (() => {
+  function open() {
+    if (TeacherHub.isTestMode()) { ConsoleLogger.log('Editor disabled in Test Mode.', 'l-err'); return; }
+    if (!TeacherHub.isUnlocked()) { ConsoleLogger.log('Editor needs the teacher: unlock 🏫 Teacher Hub first.', 'l-err'); return; }
+    const l = LevelController.getLevel();
+    document.getElementById('edTitle').value = l.title; document.getElementById('edBase').value = l.baseScore; document.getElementById('edGates').value = l.maxGates;
+    document.getElementById('edPar').value = l.parSeconds; document.getElementById('edBrief').value = l.briefing; document.getElementById('edTargets').value = l.targetOutputs.join(',');
+    document.getElementById('edBan').innerHTML = GATE_TYPES.map(g => `<label style="display:flex;gap:4px;cursor:pointer"><input type="checkbox" value="${g}" ${l.disabledGates.includes(g) ? 'checked' : ''}> ${g}</label>`).join('');
+    ModalUI.open('editorModal');
+  }
+  function apply() {
+    const l = LevelController.getLevel(), v = id => document.getElementById(id).value;
+    l.title = v('edTitle').trim() || l.title; l.baseScore = Math.max(25, Number(v('edBase')) || 100); l.maxGates = Math.max(1, Number(v('edGates')) || 2);
+    l.parSeconds = Math.max(15, Number(v('edPar')) || 60); l.briefing = v('edBrief').trim() || l.briefing;
+    l.disabledGates = Array.from(document.querySelectorAll('#edBan input:checked')).map(c => c.value);
+    const t = v('edTargets').split(',').map(x => Number(x.trim())).filter(n => n === 0 || n === 1);
+    if (t.length === l.targetOutputs.length) l.targetOutputs = t;
+    LevelController.refreshSelector(); LevelController.loadCustom(l); ModalUI.close('editorModal');
+    ConsoleLogger.log(`Level updated: "${l.title}". (Edits apply to this session only.)`, 'l-ok');
+  }
+  function copyJson() { navigator.clipboard && navigator.clipboard.writeText(JSON.stringify(LevelController.getLevel(), null, 2)).catch(() => {}); ConsoleLogger.log('Level JSON copied.', 'l-info'); }
+  return { open, apply, copyJson };
+})();
+
+/* ===== MODULE 8: CONTROLLER, UI HELPERS, CANVAS ===== */
+const ConsoleLogger = (() => {
+  const el = () => document.getElementById('log');
+  return {
+    log(m, c = '') { const e = el(); e.innerHTML += `<div class="${c}">&gt; ${esc(m)}</div>`; e.scrollTop = e.scrollHeight; },
+    clear(m) { el().innerHTML = `<div class="l-info">&gt; ${esc(m)}</div>`; }
+  };
+})();
+
+const ModalUI = (() => ({
+  open: id => document.getElementById(id).classList.add('open'),
+  close: id => document.getElementById(id).classList.remove('open'),
+  openSolution() {
+    if (TeacherHub.isTestMode()) { ConsoleLogger.log('Show Solution is locked in Test Mode.', 'l-err'); return; }
+    const l = LevelController.getLevel(); StudentSession.markHint(l);
+    document.getElementById('solTitle').textContent = `${l.title} — Walkthrough (−50% score penalty applied)`;
+    document.getElementById('solSteps').innerHTML = l.solutionSteps.map((s, i) => `<div class="step"><div class="num">${i + 1}</div><div><strong>${esc(s.title)}</strong><p>${esc(s.detail)}</p></div></div>`).join('');
+    ModalUI.open('solutionModal');
+  }
+}))();
+
+const LevelController = (() => {
+  let level = LEVELS[0], nodes = [], wires = [], tool = 'wire', src = null, activeRow = null, failRow = null, elapsed = 0;
+  function init() {
+    refreshSelector();
+    document.querySelectorAll('.tool').forEach(b => b.addEventListener('click', () => {
+      if (b.disabled) return;
+      document.querySelectorAll('.tool').forEach(x => x.classList.remove('active')); b.classList.add('active'); tool = b.dataset.tool; src = null;
+    }));
+    setInterval(() => {
+      if (document.querySelector('.modal.open')) return;
+      elapsed++; StudentSession.addSecond(level);
+      document.getElementById('hudTimer').textContent = String(Math.floor(elapsed / 60)).padStart(2, '0') + ':' + String(elapsed % 60).padStart(2, '0');
+    }, 1000);
+    loadLevel(LEVELS[0].id);
+  }
+  function refreshSelector() {
+    const s = document.getElementById('levelSelector'); s.innerHTML = '';
+    LEVELS.forEach(l => { const o = document.createElement('option'); o.value = l.id; o.textContent = `${l.title} (${l.baseScore} pts)`; s.appendChild(o); });
+  }
+  function loadLevel(id) { const f = LEVELS.find(l => String(l.id) === String(id)) || LEVELS[0]; document.getElementById('levelSelector').value = f.id; loadCustom(f); }
+  function loadCustom(l) {
+    TruthEngine.stop(); level = l; elapsed = 0;
+    document.getElementById('hudTimer').textContent = '00:00';
+    document.getElementById('briefing').textContent = l.briefing;
+    document.getElementById('goalExpr').textContent = `Goal: ${l.targetExpression}`;
+    document.getElementById('ptsTag').textContent = `Base ${l.baseScore} pts | Par ${l.parSeconds}s`;
+    document.getElementById('gLimit').textContent = l.maxGates;
+    const ban = l.disabledGates || [];
+    document.querySelectorAll('.gate').forEach(b => {
+      const g = b.dataset.tool, x = ban.includes(g); b.disabled = x; b.title = x ? `${g} is disabled in this vault` : `Place ${g}`;
+      if (x && tool === g) { tool = 'wire'; document.querySelectorAll('.tool').forEach(y => y.classList.remove('active')); document.querySelector('[data-tool="wire"]').classList.add('active'); }
+    });
+    document.getElementById('restrictInfo').innerHTML = `Allowed: ${GATE_TYPES.filter(g => !ban.includes(g)).map(g => `<span class="pill p-ok">${g}</span>`).join(' ')}` + (ban.length ? ` &nbsp; Disabled: ${ban.map(g => `<span class="pill p-ban">${g}</span>`).join(' ')}` : '');
+    resetLevel();
+  }
+  function resetLevel() {
+    TruthEngine.stop(); activeRow = null; failRow = null; src = null;
+    nodes = JSON.parse(JSON.stringify(level.nodes)); wires = [];
+    ConsoleLogger.clear(`Loaded ${level.title}.`); render();
+  }
+  function render() {
+    const ins = nodes.filter(n => n.type === 'input'), out = nodes.find(n => n.type === 'output'), cur = ins.map(i => i.val);
+    TruthEngine.propagate(nodes, wires);
+    const gates = nodes.filter(n => GATE_TYPES.includes(n.type)).length, g = document.getElementById('gCount');
+    g.textContent = gates; g.className = gates <= level.maxGates ? 'ok' : 'bad';
+    const v = document.getElementById('vStatus'); v.textContent = out && out.val === 1 ? 'HIGH (1)' : 'LOW (0)'; v.className = out && out.val === 1 ? 'ok' : 'bad';
+    if (out) document.getElementById('liveExpr').textContent = `Live Circuit: ${TruthEngine.liveExpr(nodes, wires, out.id)}`;
+    const ev = TruthEngine.evaluateAll(level, nodes, wires);
+    document.getElementById('rowCount').textContent = ev.totalRows;
+    let h = '<thead><tr>' + ins.map(i => `<th>${esc(i.label.slice(0, 7))}</th>`).join('') + '<th>LIVE</th><th>GOAL</th><th>OK</th></tr></thead><tbody>';
+    ev.results.forEach(r => {
+      const hl = activeRow === r.idx || (activeRow === null && r.vec.every((b, i) => b === cur[i]));
+      h += `<tr class="row ${failRow === r.idx ? 'fail' : hl ? 'act' : ''}" onclick="LevelController.applyRow(${r.idx})">` + r.vec.map(b => `<td class="${b ? 'b1' : 'b0'}">${b}</td>`).join('') +
+        `<td class="${r.actual ? 'b1' : 'b0'}">${r.actual}</td><td class="${r.expected ? 'b1' : 'b0'}">${r.expected}</td><td>${r.match ? '<span class="ok">✓</span>' : '<span class="bad">✗</span>'}</td></tr>`;
+    });
+    document.getElementById('tt').innerHTML = h + '</tbody>';
+  }
+  function applyRow(i) {
+    const ins = nodes.filter(n => n.type === 'input'), vec = TruthEngine.rows(ins.length)[i]; if (!vec) return;
+    activeRow = i; ins.forEach((n, k) => n.val = vec[k]); render();
+  }
+  function clearActiveRow() { activeRow = null; render(); }
+  function verify() {
+    failRow = null; render();
+    const placed = nodes.filter(n => GATE_TYPES.includes(n.type)), banned = placed.filter(g => (level.disabledGates || []).includes(g.type));
+    const ev = TruthEngine.evaluateAll(level, nodes, wires);
+    if (banned.length) { StudentSession.recordFail(level, ev.rowsPassed, ev.totalRows); ConsoleLogger.log(`Failed: restricted gate(s) used (${[...new Set(banned.map(g => g.type))].join(', ')}).`, 'l-err'); return; }
+    if (placed.length > level.maxGates) { StudentSession.recordFail(level, ev.rowsPassed, ev.totalRows); ConsoleLogger.log(`Failed: gate budget exceeded (${placed.length}/${level.maxGates}).`, 'l-err'); return; }
+    if (!ev.allPassed) {
+      const f = ev.results.find(r => !r.match); failRow = f.idx; render();
+      StudentSession.recordFail(level, ev.rowsPassed, ev.totalRows);
+      const ins = nodes.filter(n => n.type === 'input');
+      ConsoleLogger.log(`LOCKED: ${ev.rowsPassed}/${ev.totalRows} states correct. Wrong at (${f.vec.map((b, i) => `${ins[i].label}=${b}`).join(', ')}): expected ${f.expected}, got ${f.actual}.`, 'l-err'); return;
+    }
+    const pts = StudentSession.recordUnlock(level, placed.length, ev.totalRows);
+    ConsoleLogger.log(`VAULT UNLOCKED! All ${ev.totalRows} states verified with ${placed.length}/${level.maxGates} gates. ${level.isPractice ? 'Practice (not scored).' : 'Level score: ' + pts + ' pts.'}`, 'l-ok');
+  }
+  function segDist(px, py, x1, y1, x2, y2) {
+    const dx = x2 - x1, dy = y2 - y1, L = dx * dx + dy * dy; if (!L) return Math.hypot(px - x1, py - y1);
+    const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / L)); return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+  }
+  function click(mx, my) {
+    const hit = nodes.find(n => Math.hypot(n.x - mx, n.y - my) <= 24);
+    if (tool === 'delete') {
+      if (hit && GATE_TYPES.includes(hit.type)) { nodes = nodes.filter(n => n.id !== hit.id); wires = wires.filter(w => w.from !== hit.id && w.to !== hit.id); failRow = null; render(); return; }
+      const wi = wires.findIndex(w => { const a = nodes.find(n => n.id === w.from), b = nodes.find(n => n.id === w.to); return a && b && segDist(mx, my, a.x, a.y, b.x, b.y) <= 8; });
+      if (wi !== -1) { wires.splice(wi, 1); failRow = null; render(); }
+      return;
+    }
+    if (tool === 'wire' && hit) {
+      if (!src) src = hit;
+      else if (src.id !== hit.id) {
+        const inc = wires.filter(w => w.to === hit.id).length, maxIn = hit.type === 'NOT' ? 1 : 2;
+        if (hit.type === 'input') ConsoleLogger.log('Cannot wire into an input sensor.', 'l-err');
+        else if (src.type === 'output') ConsoleLogger.log('An output lock cannot feed another node.', 'l-err');
+        else if (hit.type !== 'output' && inc >= maxIn) ConsoleLogger.log(`${hit.type} accepts at most ${maxIn} input wire(s).`, 'l-err');
+        else if (!wires.some(w => w.from === src.id && w.to === hit.id)) { wires.push({ from: src.id, to: hit.id }); activeRow = null; failRow = null; render(); }
+        src = null;
+      }
+      return;
+    }
+    if (hit && hit.type === 'input') { hit.val = hit.val ? 0 : 1; activeRow = null; render(); return; }
+    if (!hit && GATE_TYPES.includes(tool)) {
+      if ((level.disabledGates || []).includes(tool)) { ConsoleLogger.log(`${tool} is disabled in this vault!`, 'l-err'); return; }
+      nodes.push({ id: 'g_' + Date.now() + Math.random().toString(36).slice(2, 5), type: tool, label: tool, x: mx, y: my, val: 0 });
+      activeRow = null; failRow = null; render();
+    }
+  }
+  return { init, refreshSelector, loadLevel, loadCustom, resetLevel, applyRow, clearActiveRow, verify, click, getLevel: () => level, getState: () => ({ nodes, wires, src }) };
+})();
+
+const CanvasView = (() => {
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  let pulse = 0;
+  cv.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect();
+    LevelController.click((e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height);
+  });
+  function draw() {
+    const { nodes, wires, src } = LevelController.getState(), bg = ArtRegistry.images.background;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if (bg) ctx.drawImage(bg, 0, 0, cv.width, cv.height);
+    else { ctx.fillStyle = '#1e293b'; for (let x = 20; x < cv.width; x += 28) for (let y = 20; y < cv.height; y += 28) ctx.fillRect(x, y, 2, 2); }
+    wires.forEach(w => {
+      const a = nodes.find(n => n.id === w.from), b = nodes.find(n => n.id === w.to); if (!a || !b) return;
+      const hi = a.val === 1; ctx.strokeStyle = hi ? '#22c55e' : '#475569'; ctx.lineWidth = hi ? 3.5 : 2;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      if (hi) { const t = pulse % 1; ctx.fillStyle = '#86efac'; ctx.beginPath(); ctx.arc(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, 4.5, 0, 7); ctx.fill(); }
+    });
+    nodes.forEach(n => {
+      const hi = n.val === 1;
+      if (src && src.id === n.id) { ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(n.x, n.y, 26, 0, 7); ctx.stroke(); }
+      const sp = ArtRegistry.images[n.type === 'input' ? 'input' : n.type === 'output' ? 'output' : 'gate'];
+      if (sp) ctx.drawImage(sp, n.x - 22, n.y - 22, 44, 44);
+      else {
+        ctx.fillStyle = n.type === 'output' ? (hi ? '#16a34a' : '#334155') : n.type === 'input' ? (hi ? '#0284c7' : '#1e293b') : '#6d28d9';
+        ctx.strokeStyle = hi ? '#4ade80' : '#94a3b8'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(n.x, n.y, 21, 0, 7); ctx.fill(); ctx.stroke();
+      }
+      ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.font = 'bold 11px monospace';
+      ctx.fillText(n.type === 'input' || n.type === 'output' ? String(n.val) : n.label, n.x, n.y + 4);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 11px sans-serif'; ctx.fillText(n.label, n.x, n.y - 27);
+    });
+    ctx.textAlign = 'left';
+  }
+  function start() { (function loop() { pulse += .02; draw(); requestAnimationFrame(loop); })(); }
+  return { start };
+})();
+
+/* ===== BOOT ===== */
+OfflineGuard.enforce();
+TeacherHub.init();
+StudentSession.init();
+LevelController.init();
+CanvasView.start();
+</script>
+</body>
+</html>
